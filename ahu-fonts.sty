@@ -1,4 +1,4 @@
-\ProvidesPackage{ahu-fonts}[2026/12/25 Fonts for the AHU XeLaTeX layout]
+\ProvidesPackage{ahu-fonts}[2026/12/26 Fonts for the AHU XeLaTeX layout]
 \RequirePackage{fontspec}
 % 仅读取本机文件，不复制字体。找不到 Word 字体时逐项尝试系统字体和 TeX Live。
 \newcommand{\ahu@fontdir}{/Applications/Microsoft Word.app/Contents/Resources/DFonts/}
@@ -34,7 +34,22 @@
 }{\IfFontExistsTF{STXingkai}{\newCJKfontfamily\ahu@script{STXingkai}}{%
   \newcommand{\ahu@script}{\kaishu}
   \ahu@fallback{STXingkai}{Kai for the cover}}}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
-  \setmainfont{TeX Gyre Termes}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}
+  \newfontfamily\ahu@biblatin{Times New Roman}
+}{%
+  % TeX Live 自带的字体可能没有注册到系统字体目录。
+  \defaultfontfeatures[texgyretermes]{Extension=.otf,UprightFont=*-regular,
+    BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic}
+  \newfontfamily\ahu@biblatin{texgyretermes}
+  \setmainfont{texgyretermes}
   \ahu@fallback{Times New Roman}{TeX Gyre Termes}}
+
+% Word for Mac 的字体集合中，索引 0 是正文字体，索引 1 才是数学字体。
+\RequirePackage{unicode-math}
+\IfFileExists{\ahu@fontdir Cambria.ttc}{%
+  \setmathfont[Path=\ahu@fontdir,FontIndex=1]{Cambria.ttc}
+}{\IfFontExistsTF{Cambria Math}{\setmathfont{Cambria Math}}{%
+  \setmathfont{latinmodern-math.otf}
+  \ahu@fallback{Cambria Math}{Latin Modern Math}}}
 \endinput

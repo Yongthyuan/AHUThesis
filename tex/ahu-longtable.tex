@@ -1,0 +1,62 @@
+% !TeX root = ../main.tex
+\chapter{同页插图与跨页表格}
+\section{同页插图的定位}
+同一页上的两幅图可以分别编号。图~\ref{fig:check-before} 和图~\ref{fig:check-after} 使用一组虚构的校对记录。读者可以从中英文图目录分别跳到每幅图，检查链接能否区分同一页内的两个位置。
+
+\begin{figure}[!htbp]
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \newcommand{\checkbar}[2]{#1 & \rule{#2em}{.6em} & #2\\}
+  \begin{tabular}{@{}r p{15em}r@{}}
+    \checkbar{缺少标签}{12}
+    \checkbar{引用失效}{8}
+    \checkbar{题注缺项}{6}
+  \end{tabular}
+  \bicaption{初次校对发现的问题数}{Issues found in the first review}
+  \label{fig:check-before}
+  \par\medskip\nextfloat
+  \centering
+  \begin{tabular}{@{}r p{15em}r@{}}
+    \checkbar{缺少标签}{3}
+    \checkbar{引用失效}{2}
+    \checkbar{题注缺项}{1}
+  \end{tabular}
+  \bicaption{复核时仍未解决的问题数}{Issues remaining after corrections}
+  \label{fig:check-after}
+\end{figure}
+\FloatBarrier
+
+% 相邻的节、条标题和开头几行正文应当放在一起。
+\Needspace{145bp}
+\section{跨页表格的检查}
+\subsection{表头与目录}
+表~\ref{tab:checklist} 按文档顺序列出核对方法。翻到下一页时，读者可以通过续表编号和列名继续阅读。表目录只记录首次出现的页码。
+
+\begin{ahulongtable}{@{}r l p{24em}@{}}
+  \AHUlongcaption{长文档的排版核对项目}{Typesetting checks for long documents}{tab:checklist}
+  \AHUlonghead{3}{\textbf{序号} & \textbf{核对位置} & \textbf{核对方法}}
+  01 & 中文封面 & 检查长题目的折行位置和署名栏的对齐方式。\\
+  02 & 英文封面 & 对照中文题名，检查副标题是否保留。\\
+  03 & 题名页   & 检查导师人数与职称是否一一对应。\\
+  04 & 声明页   & 核对签字页的方向、尺寸和清晰度。\\
+  05 & 中文摘要 & 检查关键词是否另起一行。\\
+  06 & 英文摘要 & 检查跨页后的第一行和末尾关键词。\\
+  07 & 主目录   & 从目录点击各级标题，核对实际落页。\\
+  08 & 图目录   & 对照中英文图目录的编号和页码。\\
+  09 & 表目录   & 找出跨页的长表，检查目录中有无重复项。\\
+  10 & 正文首页 & 确认阿拉伯数字从第一页开始。\\
+  11 & 连续标题 & 查看相邻的节标题和条标题是否留在同页。\\
+  12 & 多行标题 & 比较标题内部的行距和标题前后的留白。\\
+  13 & 行内公式 & 检查长表达式与左右文字的衔接。\\
+  14 & 独立公式 & 查看分式、根号和上下标是否清楚。\\
+  15 & 公式引用 & 插入一条公式，核对后续编号和正文引用。\\
+  16 & 同页插图 & 分别点击图目录中页码相同的两条记录。\\
+  17 & 双语图题 & 检查较长的英文图题是否与图片同页。\\
+  18 & 跨页表格 & 检查续页上的表号、列名和横线。\\
+  19 & 参考文献 & 比较两位数和三位数编号的悬挂缩进。\\
+  20 & 上标引文 & 检查引文链接指向的文献条目。\\
+  21 & 附录     & 对照目录检查附录的顺序。\\
+  22 & 成果页   & 核对署名稿与匿名稿应当分别显示的内容。\\
+  23 & 页眉     & 对照奇数页和偶数页的页眉。\\
+  24 & 文件属性 & 在阅读器中检查标题、作者和关键词。\\
+\end{ahulongtable}

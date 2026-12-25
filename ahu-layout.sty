@@ -1,7 +1,8 @@
-\ProvidesPackage{ahu-layout}[2026/12/25 AHU thesis layout for XeLaTeX]
+\ProvidesPackage{ahu-layout}[2026/12/26 AHU thesis layout for XeLaTeX]
 \RequirePackage{ahu-fonts}
 \RequirePackage{keyval}
 \RequirePackage{pdfpages}
+\RequirePackage{needspace,placeins,ltcaption}
 
 % 封面字段、标题换行与正文行距可以分别修改。长度使用 Word 的磅 (bp)。
 \define@key{ahu}{cover-scan}{\def\ahu@coverscan{#1}}
@@ -14,6 +15,8 @@
 \define@key{ahu}{cover-title}{\def\ahu@covertitle{#1}}
 \define@key{ahu}{inner-title}{\def\ahu@innertitle{#1}}
 \define@key{ahu}{body-leading}{\edef\ahu@leading{\the\dimexpr#1\relax}}
+\newskip\ahu@displaygap
+\define@key{ahu}{display-gap}{\ahu@displaygap=#1\relax}
 % 修改题名时一并重置上一次的手动断行，避免本地论文保留示例封面。
 \let\ahu@title\Title
 \renewcommand{\Title}[2]{%
@@ -26,7 +29,7 @@
 \newcommand{\AHUsetup}[1]{\setkeys{ahu}{#1}}
 \AHUsetup{degree-title={\ziju{0.5}硕士学位论文},major-label=一级学科,field-label=二级学科,
           inner-major-label=学科专业,cover-title=\@titlecn,inner-title=\@titlecn,
-          body-leading=1.5\ahu@grid}
+          body-leading=1.5\ahu@grid,display-gap=2.1bp plus 1bp minus 1bp}
 \ifdefstring{\@thesis}{professional}{%
   \AHUsetup{degree-title=专业硕士学位论文,major-label=专业学位类别,field-label=专业学位领域,inner-major-label=专业名称}}{}
 \ifdefstring{\@thesis}{doctor}{\AHUsetup{degree-title=博士学位论文}}{}
@@ -87,6 +90,19 @@
   \emergencystretch=5em\relax % 常规断行失败时给长上标、英文缩写留出换行空间
   \setlength{\parskip}{0pt}%
   \setlength{\parindent}{2\ccwd}}
+% 仅在技术段落中按需启用，使用分组限制范围。
+\newcommand{\AHUmixedspacing}{%
+  \xeCJKsetup{CJKglue={\hskip 0pt plus .04em minus .012em}}}
+
+% 公式与上下文的基线距离已经包含正文行距，额外留白不再乘以正文倍数。
+\setdisplayskipstretch{1}
+\newcommand{\ahu@displays}{%
+  \abovedisplayskip=\ahu@displaygap
+  \belowdisplayskip=\ahu@displaygap
+  \abovedisplayshortskip=\ahu@displaygap
+  \belowdisplayshortskip=\ahu@displaygap}
+\newcommand{\ahu@mathenv}[1]{\AtBeginEnvironment{#1}{\ahu@displays}}
+\forcsvlist{\ahu@mathenv}{equation,equation*,align,align*,gather,gather*,multline,multline*,alignat,alignat*}
 \setcounter{tocdepth}{2}
 \renewcommand{\sethyper}{%
   \ahu@selectmode
@@ -123,6 +139,7 @@
   \pagenumbering{arabic}
   \ahu@footer{0pt}{\ahu@pagefont}
   \setlength{\topskip}{16.6bp}
+  \setlength{\lineskip}{1.5bp}
   \ahu@stretch{\ahu@leading}
   \ahu@prose
   \renewcommand{\headrulewidth}{0.5bp}
@@ -151,6 +168,12 @@
 
 % 中文题注只计一次数。另一种语言复用当前编号、超链接和页码。
 \setlength{\intextsep}{8bp plus 2bp minus 2bp}
+\setlength{\floatsep}{\intextsep}
+\setlength{\textfloatsep}{\intextsep}
+\renewcommand{\floatpagefraction}{.79}
+\renewcommand{\textfraction}{.12}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.88}
 \renewenvironment{table}[1][htbp]
   {\org@table[#1]\songti\ahu@size{10.5bp}{24.45bp}}{\org@endtable}
 \DeclareCaptionFormat{ahu}{%
@@ -165,6 +188,30 @@
     \caption[#1]{#1\\Table~\thetable\quad #2}%
     \addcontentsline{lte}{englishtable}{\protect\numberline{\thetable}#2}%
   }{\PackageError{ahu-layout}{Use \string\bicaption\space inside figure or table}{}}}}
+
+% 长表只有第一段生成题注、引用和两种语言的目录项。后续页复用表号。
+\captionsetup[longtable]{format=ahu,singlelinecheck=false,skip=3bp,position=above}
+\newenvironment{ahulongtable}[2][141bp]{%
+  \par\Needspace{#1}%
+  \setlength{\LTpre}{4bp}\setlength{\LTpost}{4bp}
+  \setlength{\LTcapwidth}{\linewidth}
+  \setlength{\tabcolsep}{3bp}
+  \songti\ahu@size{10.5bp}{15bp}%
+  \renewcommand{\arraystretch}{1.35}%
+  \begin{longtable}{#2}%
+}{\end{longtable}}
+\newcommand{\AHUlongcaption}[3]{%
+  \caption[#1]{#1\\Table~\thetable\quad #2}\label{#3}%
+  \addcontentsline{lte}{englishtable}{\protect\numberline{\thetable}#2}\\*}
+\newcommand{\AHUlonghead}[2]{%
+  \toprule #2\\\midrule
+  \endfirsthead
+  \multicolumn{#1}{r}{\bfseries 续表~\thetable}\\
+  \toprule #2\\\midrule
+  \endhead
+  \bottomrule
+  \endfoot}
+
 \newcommand{\ahu@dots}{\hspace{.3em}\titlerule*[3.2bp]{.}\contentspage}
 \titlecontents{chapter}[2em]{\addvspace{7.8bp}\heiti\zihao{-4}}{\thecontentslabel}{}{\ahu@dots}
 \titlecontents{section}[4em]{\songti\zihao{-4}}{\thecontentslabel\quad}{}{\ahu@dots}
@@ -198,7 +245,16 @@
 % 学校撰写规定 4.8.2 要求取消每条末尾的结束符。
 \newcommand{\AHUbibend}{}
 \renewcommand{\bibsection}{\chapter*{参考文献}\markboth{参考文献}{}}
-\renewcommand{\bibfont}{\normalfont\zihao{-4}}
+% 使用独立的西文字体族，保留文献原有直引号和斜体。
+\renewcommand{\bibfont}{\normalfont\zihao{-4}\ahu@biblatin}
+\renewcommand{\bibnumfmt}[1]{\makebox[20bp][l]{[#1]}}
+\AtBeginEnvironment{thebibliography}{%
+  \labelsep=3bp\relax
+  \hyphenpenalty=300\relax
+  \spaceskip=3bp plus 2.4bp minus 1bp\relax}
+% natbib 输出编号后，三位及以上序号的首行多留一个制表位，续行不变。
+\AddToHook{cmd/NAT@bibitem@init/after}{%
+  \ifNAT@numbers\ifnum\value{NAT@ctr}>99\relax\hspace{19bp}\fi\fi}
 \renewcommand{\achievement}{\AHUchapter{攻读\ahu@level 学位期间取得的学术成果}}
 \newcommand{\projects}{\AHUchapter{攻读\ahu@level 学位期间参加的科研项目}}
 \renewcommand{\acknowledgments}{\AHUchapter{\texorpdfstring{致\quad 谢}{致谢}}}
