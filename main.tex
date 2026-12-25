@@ -1,0 +1,64 @@
+% !TeX program = xelatex
+% 用 XeLaTeX 编译。保留上游 buaa.cls、元数据命令和 BibTeX 工作流。
+\documentclass[master,public,twoside,mac,ahu]{buaa}
+\beginright{off}
+\blindmode{off}
+\Listfigtab{on}
+
+% master 采用校方学术型硕士封面。专业硕士请改用 professional 并修改相应信息。
+% 仅在学院另有模板时调整字段，以下示例保持学术型硕士默认值。
+% \AHUsetup{major-label=一级学科,field-label=二级学科}
+% \AHUsetup{body-leading=24.45bp,inner-major-label=学科专业}
+\Title{面向长文档的中英文混合排版方法研究}
+      {A Study of Bilingual Typesetting\\for Long Documents}
+% 如需指定断行，只改印刷标题，PDF 属性仍使用上面的完整题名。
+\AHUsetup{cover-title={面向长文档的中英文\\混合排版方法研究}}
+\Branch{工学硕士}
+\Department{计算机科学与技术学院}
+\Major{计算机科学与技术}
+\Majorsec{计算机应用技术}
+\Field{文档处理}
+\Author{李四}{Li Si}
+\Tutor{张三}{Zhang San}{教授}
+% \Cotutor{王五}{Wang Wu}{副教授} % 有获批的第二导师时启用
+\StudentID{10357XXXXXXXXX} % 完整论文编号，学校代码 10357 加学号
+\CLC{}
+\DateEnroll{9}{1}{2024}
+\DateGraduate{7}{1}{2027}
+\DateSubmit{3}{20}{2027}
+\DateDefence{5}{20}{2027}
+
+\Abstract{%
+  长文档中的一次删改可能同时改变目录、图表编号和正文引用。手工维护这些信息时，作者需要沿着多处引用逐一核对，容易漏改跨章引用或某种语言的题注。本文以中英文混排的学位论文为例，说明如何将一幅图的两种语言题注关联到同一个编号，并由排版程序生成四份图表目录。
+
+  为检验这种关联，可以在已有插图之前增加一幅图，再比较正文引用、中英文题注和目录中的编号。若三处同时更新，且目录链接仍指向对应插图，便可以确认这次修改保留了引用关系。%
+}{%
+  An edit to a long document can affect its contents, figure numbers, and cross-references. An author who maintains each entry by hand can easily miss a reference in a different chapter or a caption in a second language. This example shows how a thesis can assign a single number to a pair of Chinese and English captions and use that number in four separate lists of figures and tables.
+
+  To test the links, insert a figure before an existing one. After recompiling the document, compare the number in the text with the numbers in both captions and both lists of figures. Each link should still lead to the same figure.%
+}
+\Keyword{文档排版，双语题注，交叉引用}{Typesetting, Bilingual captions, Cross-references}
+
+% 可在本地 local.tex 覆盖上述示例信息，该文件和 private/ 均被 Git 忽略。
+% 签字后，以下设置写进 local.tex。每个文件仅放对应的一页。
+% \AHUsetup{cover-scan=private/cover.pdf,english-cover-scan=private/cover-en.pdf,
+%           declaration-scan=private/declaration.pdf}
+\InputIfFileExists{local.tex}{}{}
+\begin{document}
+% 存在 private/body.tex 时，整段示例正文及文后部分都会由它接管。
+\InputIfFileExists{private/body.tex}{}{%
+  \input{tex/ahu-intro}
+  \input{tex/ahu-example}
+  \AHUchapter{总结与展望}
+  一对中英文题注可以共用一个计数器。图表移到另一章时，章号、序号和目录页码会随位置更新。对于跨度较大的表格，还应检查换页后的表头和第一行数据，确保读者能在同一页上辨认每一列的含义。
+  \Bib{bst/GBT7714-2005}{ref}
+  % 附录按需插在此处。盲评时略去以下可能暴露身份的页面。
+  \ifAHUidentified
+    \achievement
+    \noindent [1]\quad 请按学院要求列出已取得的学术成果。
+    % 如院系明确要求独立的科研项目页，可在此使用 \projects。
+    \acknowledgments
+    感谢参与样稿校对的同学。他们逐一核对了正文中的交叉引用，并指出了双语图题中容易混淆的编号。
+  \fi
+}
+\end{document}

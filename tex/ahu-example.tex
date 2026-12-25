@@ -1,0 +1,39 @@
+% !TeX root = ../main.tex
+\chapter{双语图表与交叉引用}
+\section{编号的生成}
+图~\ref{fig:workflow} 展示了一幅图从插入正文到生成目录项的过程。插图只获得一个编号，中文和英文标题分别进入对应的图目录。表格沿用同一处理方法。
+\begin{figure}[htbp]
+  \centering
+  \setlength{\fboxsep}{8bp}
+  \fbox{\strut 插入图表}\quad$\longrightarrow$\quad
+  \fbox{\strut 分配编号}\quad$\longrightarrow$\quad
+  \fbox{\strut 写入中英文目录}
+  \bicaption{双语图表的编号流程}{Numbering figures and tables with bilingual captions}
+  \label{fig:workflow}
+\end{figure}
+
+\section{结果核对}
+\subsection{页码与编号}
+表~\ref{tab:checks} 列出三种编辑操作及其预期结果。第一项检查图号，第二项检查链接目标，最后一项检查分页变化对目录的影响。
+\begin{table}[htbp]
+  \centering
+  \bicaption{编辑操作与核对内容}{Checks after editing the document}
+  \label{tab:checks}
+  \begin{tabular*}{.90\linewidth}{@{\extracolsep{\fill}}lll@{}}
+    \toprule
+    \textbf{编辑操作} & \textbf{核对位置} & \textbf{预期结果}\\
+    \midrule
+    前插一幅图 & 中英文题注 & 两个图号同时加一\\
+    将表格移到下一章 & 正文引用 & 跳转到新的位置\\
+    增加一页摘要 & 正文首页 & 正文页码仍为 1\\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsection{公式引用}
+设一章中共有 $n$ 个待核对的引用，其中 $m$ 个指向正确的对象。由式~\eqref{eq:rate} 可以计算引用正确率 $r$。
+\begin{equation}
+  r = \frac{m}{n}, \qquad n>0 .
+  \label{eq:rate}
+\end{equation}
+即使引用正确率达到百分之百，仍需检查题注是否与图表同页。编号正确只能说明引用关系成立，题注的位置还取决于页面可用空间。

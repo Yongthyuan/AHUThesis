@@ -1,0 +1,161 @@
+\ProvidesPackage{ahu-layout}[2026/12/25 AHU thesis layout for XeLaTeX]
+\RequirePackage{ahu-fonts}
+\RequirePackage{keyval}
+\RequirePackage{pdfpages}
+
+% 封面字段、标题换行与正文行距可以分别修改。长度使用 Word 的磅 (bp)。
+\define@key{ahu}{cover-scan}{\def\ahu@coverscan{#1}}
+\define@key{ahu}{english-cover-scan}{\def\ahu@englishscan{#1}}
+\define@key{ahu}{declaration-scan}{\def\ahu@declarationscan{#1}}
+\define@key{ahu}{degree-title}{\def\ahu@degree{#1}}
+\define@key{ahu}{major-label}{\def\ahu@majorlabel{#1}}
+\define@key{ahu}{field-label}{\def\ahu@fieldlabel{#1}}
+\define@key{ahu}{inner-major-label}{\def\ahu@innerlabel{#1}}
+\define@key{ahu}{cover-title}{\def\ahu@covertitle{#1}}
+\define@key{ahu}{inner-title}{\def\ahu@innertitle{#1}}
+\define@key{ahu}{body-leading}{\def\ahu@leading{#1}}
+% 修改题名时一并重置上一次的手动断行，避免本地论文保留示例封面。
+\let\ahu@title\Title
+\renewcommand{\Title}[2]{%
+  \ahu@title{#1}{#2}\def\ahu@covertitle{\@titlecn}\def\ahu@innertitle{\@titlecn}}
+\newcommand{\AHUsetup}[1]{\setkeys{ahu}{#1}}
+\AHUsetup{degree-title={\ziju{0.5}硕士学位论文},major-label=一级学科,field-label=二级学科,
+          inner-major-label=学科专业,cover-title=\@titlecn,inner-title=\@titlecn,
+          body-leading=24.45bp}
+\ifdefstring{\@thesis}{professional}{%
+  \AHUsetup{degree-title=专业硕士学位论文,major-label=专业学位类别,field-label=专业学位领域,inner-major-label=专业名称}}{}
+\ifdefstring{\@thesis}{doctor}{\AHUsetup{degree-title=博士学位论文}}{}
+\ifdefstring{\@thesis}{doctor}{\def\ahu@level{博士}}{\def\ahu@level{硕士}}
+\newcommand{\ahu@blind}[2]{\ifdefstring{\@blindmode}{on}{#1}{#2}}
+\newcommand{\ahu@break}{\ifdefstring{\@beginright}{on}{\clearautopage}{\clearpage}}
+\newcommand{\ahu@size}[2]{\linespread{1}\fontsize{#1}{#2}\selectfont}
+\newcommand{\ahu@stretch}[1]{%
+  \edef\ahu@ratio{\fpeval{round((#1)/(14.4bp),6)}}%
+  \expandafter\setstretch\expandafter{\ahu@ratio}}
+\geometry{a4paper,margin=25mm,layouthoffset=0pt,
+          headheight=25bp,headsep=14.9bp,footskip=18.6bp}
+\raggedbottom
+\ctexset{
+  autoindent=2,
+  contentsname=目录,
+  chapter={format=\centering\bfseries\songti\ahu@size{16bp}{24.45bp}\thispagestyle{fancy},
+           aftername=\quad,beforeskip={\ifnum\value{page}=1 17bp\else 8.9bp\fi},afterskip=27bp,fixskip=true,break=\clearpage},
+  section={format=\raggedright\bfseries\songti\ahu@size{14bp}{20bp},
+           aftername=\quad,beforeskip=13bp,afterskip=11.5bp},
+  subsection={format=\raggedright\bfseries\songti\ahu@size{12bp}{16.3bp},
+              aftername=\quad,beforeskip=8.15bp,afterskip=8.15bp}
+}
+\setcounter{tocdepth}{2}
+\renewcommand{\sethyper}{%
+  \hypersetup{hidelinks,pdftitle={\@titlecn},pdfkeywords={\@keywordcn},
+              pdfsubject={学位论文},pdfcreator={XeLaTeX}}%
+  \ahu@blind{\hypersetup{pdfauthor={}}}{\hypersetup{pdfauthor={\@authorcn}}}}
+\newcommand{\ahu@footer}[2]{%
+  \fancyfoot[C]{\normalfont#2\ahu@size{10.5bp}{12bp}\raisebox{#1}[0pt][0pt]{\thepage}}}
+\newcommand{\ahu@header}[1]{{\normalfont\songti\ahu@size{9bp}{11bp}#1}}
+\newif\ifAHUidentified
+% 已签字的扫描件留在本地。盲评永远不读取这些页面。
+\newcommand{\ahu@frontpage}[4]{%
+  \ahu@blind{#4}{%
+    \ifcsdef{ahu@#1scan}{%
+      \includepdf[pages=1,pagecommand={\thispagestyle{empty}\pdfbookmark[0]{#2}{#3}}]%
+        {\csuse{ahu@#1scan}}\ahu@break
+    }{#4}}}
+\newcommand{\ahu@frontmatter}{%
+  \ahu@blind{\AHUidentifiedfalse}{\AHUidentifiedtrue}
+  \hypersetup{pageanchor=false}
+  \pagestyle{empty}
+  \ahu@frontpage{cover}{中文封面}{makecovercn}{\makecovercn}%
+  \ahu@frontpage{english}{英文封面}{makecoveren}{\makecoveren}%
+  \makecoverinner
+  \ahu@frontpage{declaration}{独创性声明和学位论文版权使用授权书}{declaration}{\makestatementbuaa}%
+  \pagenumbering{Roman}
+  \hypersetup{pageanchor=true}
+  \pagestyle{fancy}\fancyhf{}\ahu@footer{7.1bp}{}
+  \ahu@stretch{23.4bp}
+  \abstructkeyword\makecontextlist\denotation
+  \pagenumbering{arabic}
+  \ahu@footer{0pt}{\ahu@pagefont}
+  \setlength{\topskip}{16.6bp}
+  \ahu@stretch{\ahu@leading}
+  \setlength{\parindent}{2\ccwd}
+  \renewcommand{\headrulewidth}{0.5bp}
+  \renewcommand{\chaptermark}[1]{\markboth{第\chinese{chapter}章\quad ##1}{}}
+  \if@twoside
+    \fancyhead[CE]{\ahu@header{\leftmark}}
+  \fi
+  \fancyhead[CO]{\ahu@header{\ahu@blind{XX大学}{安徽大学}\ahu@level 学位论文}}%
+}
+\renewcommand{\abstructkeyword}{%
+  \pdfbookmark[0]{摘要}{abstract-zh}
+  \vspace*{-2bp}
+  {\centering\bfseries\heiti\ahu@size{16bp}{23.4bp}摘\quad 要\par}
+  \vspace{29bp}
+  \@abstrctcn\par
+  {\bfseries\heiti 关键词：}\@keywordcn\par
+  \ahu@break
+  \pdfbookmark[0]{Abstract}{abstract-en}
+  \vspace*{-14bp}
+  {\centering\bfseries\ahu@size{16bp}{23.4bp}Abstract\par}
+  \vspace{29bp}
+  \@abstrcten\par
+  \textbf{Key words: }\@keyworden\par
+  \ahu@break
+}
+
+% 中文题注只计一次数。另一种语言复用当前编号、超链接和页码。
+\setlength{\intextsep}{8bp plus 2bp minus 2bp}
+\renewenvironment{table}[1][htbp]
+  {\org@table[#1]\songti\ahu@size{10.5bp}{24.45bp}}{\org@endtable}
+\DeclareCaptionFormat{ahu}{%
+  \centering\bfseries\songti\ahu@size{10.5bp}{24.45bp}#1\quad#3\par}
+\captionsetup[figure]{format=ahu,singlelinecheck=false,aboveskip=4bp,belowskip=0bp}
+\captionsetup[table]{format=ahu,singlelinecheck=false,aboveskip=4bp,belowskip=0bp}
+\newcommand{\bicaption}[2]{%
+  \ifdefstring{\@captype}{figure}{%
+    \caption[#1]{#1\\Fig.~\thefigure\quad #2}%
+    \addcontentsline{loe}{englishfigure}{\protect\numberline{\thefigure}#2}%
+  }{\ifdefstring{\@captype}{table}{%
+    \caption[#1]{#1\\Table~\thetable\quad #2}%
+    \addcontentsline{lte}{englishtable}{\protect\numberline{\thetable}#2}%
+  }{\PackageError{ahu-layout}{Use \string\bicaption\space inside figure or table}{}}}}
+\newcommand{\ahu@dots}{\hspace{.3em}\titlerule*[3.2bp]{.}\contentspage}
+\titlecontents{chapter}[2em]{\addvspace{7.8bp}\heiti\zihao{-4}}{\thecontentslabel}{}{\ahu@dots}
+\titlecontents{section}[4em]{\songti\zihao{-4}}{\thecontentslabel\quad}{}{\ahu@dots}
+\titlecontents{subsection}[6em]{\songti\ahu@size{10.5bp}{23.4bp}}{\thecontentslabel\quad}{}{\ahu@dots}
+\contentsuse{englishfigure}{loe}
+\contentsuse{englishtable}{lte}
+\titlecontents{figure}[0pt]{\songti\zihao{-4}}{图~\thecontentslabel\quad}{}{\ahu@dots}
+\titlecontents{englishfigure}[0pt]{\zihao{-4}}{Fig.~\thecontentslabel\quad}{}{\ahu@dots}
+\titlecontents{table}[0pt]{\songti\zihao{-4}}{表~\thecontentslabel\quad}{}{\ahu@dots}
+\titlecontents{englishtable}[0pt]{\zihao{-4}}{Table~\thecontentslabel\quad}{}{\ahu@dots}
+\newcommand{\ahu@list}[3]{%
+  \pdfbookmark[0]{#1}{ahu-#2}
+  \vspace*{-14bp}
+  {\centering\bfseries\ahu@size{16bp}{23.4bp}#3\par}
+  \vspace{10.3bp}
+  {\let\addvspace\@gobble\@starttoc{#2}}\clearpage}
+\renewcommand{\makecontextlist}{%
+  \pdfbookmark[0]{目录}{ahu-toc}
+  \vspace*{-14bp}
+  {\centering\heiti\bfseries\ahu@size{18bp}{23.4bp}目录\par}
+  \vspace{2.6bp}\@starttoc{toc}\clearpage
+  \ifdefstring{\@listfigtab}{on}{%
+    \ahu@list{图目录}{lof}{图\enspace 目\enspace 录}
+    \ahu@list{List of Figures}{loe}{List of Figures}
+    \ahu@list{表目录}{lot}{表\enspace 目\enspace 录}
+    \ahu@list{List of Tables}{lte}{List of Tables}}{}%
+  \ahu@break}
+\newcommand{\AHUchapter}[1]{%
+  \chapter*{#1}\markboth{#1}{}\addcontentsline{toc}{chapter}{#1}}
+% 学校撰写规定 4.8.2 要求取消每条末尾的结束符。
+\newcommand{\AHUbibend}{}
+\renewcommand{\bibsection}{\chapter*{参考文献}\markboth{参考文献}{}}
+\renewcommand{\bibfont}{\normalfont\zihao{-4}}
+\renewcommand{\achievement}{\AHUchapter{攻读\ahu@level 学位期间取得的学术成果}}
+\newcommand{\projects}{\AHUchapter{攻读\ahu@level 学位期间参加的科研项目}}
+\renewcommand{\acknowledgments}{\AHUchapter{\texorpdfstring{致\quad 谢}{致谢}}}
+\crefname{figure}{图}{图}
+\crefname{table}{表}{表}
+\input{ahu-cover.def}
+\endinput

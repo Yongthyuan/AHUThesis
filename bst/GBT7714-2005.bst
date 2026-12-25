@@ -480,7 +480,8 @@ FUNCTION {start.bibitem} {                        % void Entry::start_bibitem() 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
                                                   %
 FUNCTION {end.bibitem} {                          % void Entry::end_bibitem() {
-  cap.period write$                               %   write(cap_period);
+  % AHU (2026-12-25): the thesis layout omits the final stop, see 4.8.2.
+  "\ifdefined\AHUbibend\AHUbibend\else\@.\fi" write$
   newline$                                        %   writeln();
 }                                                 % }
                                                   %

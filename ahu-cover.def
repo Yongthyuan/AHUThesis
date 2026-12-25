@@ -1,0 +1,87 @@
+% 不使用浮动体。可伸缩的留白让长题名和双导师仍留在一页内。
+\newcommand{\ahu@idblock}{%
+  {\raggedright\heiti\bfseries\ahu@size{10.5bp}{26bp}%
+   \vspace*{-22.5bp}\noindent 中图分类号：\@clc\hfill\TranSecretLevel{\@permission}\par
+   \noindent 论文编号：\ahu@blind{XXX}{\@studentid}\par}}
+\newcommand{\ahu@teachers}{\@tutorcn\@ifundefined{@cotutorcn}{}{、\@cotutorcn}}
+\newcommand{\ahu@ranks}{\@tutordegree\@ifundefined{@cotutordegree}{}{、\@cotutordegree}}
+\newcommand{\ahu@teachersen}{\@tutoren\@ifundefined{@cotutoren}{}{, \@cotutoren}}
+\newcommand{\ahu@date}[3]{#1~年~#2~月~#3~日}
+\newcommand{\ahu@fill}[1]{\vskip 0pt plus #1fil\relax}
+
+\renewcommand{\makecovercn}{%
+  \pdfbookmark[0]{中文封面}{makecovercn}
+  \begingroup
+  \centering\ahu@idblock
+  \ahu@fill{9.32}
+  \ahu@blind{\rule{0pt}{51bp}}{\includegraphics[width=61.6mm]{pic/logo-ahu.jpg}}\par
+  \vspace{-4bp}
+  {\ahu@script\ahu@size{42bp}{54bp}\ahu@degree\par}
+  \ahu@fill{8.1}
+  {\songti\bfseries\ahu@size{32bp}{54.6bp}\ahu@covertitle\par}
+  \@ifundefined{@subtitlecn}{}{{\songti\bfseries\ahu@size{24bp}{35bp}\@subtitlecn\par}}
+  \ahu@fill{8.83}
+  {\heiti\ahu@size{14bp}{36.2bp}\ziju{0.27}%
+   \begin{tabular}{@{}l@{\hspace{31bp}}l@{}}
+     作者姓名        & \ahu@blind{XXX}{\@authorcn}\\
+     \ahu@majorlabel & \@major\\
+     \ahu@fieldlabel & \@majorsec\\
+     指导教师        & \ahu@blind{XXX}{\ahu@teachers}
+   \end{tabular}\par}
+  \ahu@fill{2.9}
+  \ahu@break\endgroup}
+
+\renewcommand{\makecoveren}{%
+  \pdfbookmark[0]{英文封面}{makecoveren}
+  \begingroup\centering
+  \null\ahu@fill{18.5}
+  {\bfseries\ahu@size{18bp}{31.2bp}\@titleen\par}
+  \@ifundefined{@subtitleen}{}{{\bfseries\ahu@size{14bp}{25bp}\@subtitleen\par}}
+  \vspace{34.5bp}
+  {\ahu@size{14bp}{23.4bp}A Dissertation Submitted for the Degree of
+   \ifdefstring{\@thesis}{doctor}{Doctor of Philosophy}{Master}\par}
+  \ahu@fill{14.5}
+  {\bfseries\ahu@size{15bp}{31.2bp}
+    \begin{tabular}{@{}r@{\quad}l@{}}
+      Candidate: & \ahu@blind{XXX}{\@authoren}\\[31.2bp]
+      \@ifundefined{@cotutorcn}{Supervisor}{Supervisors}: &
+        \ahu@blind{XXX}{\ahu@teachersen}
+    \end{tabular}\par}
+  \ahu@fill{14}
+  \ahu@break\endgroup}
+
+\renewcommand{\makecoverinner}{%
+  \pdfbookmark[0]{题名页}{makecoverinner}
+  \begingroup\centering\ahu@idblock
+  \ahu@fill{10.2}
+  {\heiti\ahu@size{18bp}{31.2bp}\ziju{1}\ahu@level 学位论文\par}
+  \ahu@fill{8}
+  {\heiti\bfseries\ahu@size{24bp}{33.6bp}\ahu@innertitle\par}
+  \@ifundefined{@subtitlecn}{}{{\heiti\ahu@size{20bp}{30bp}\@subtitlecn\par}}
+  \ahu@fill{16.0}
+  {\songti\ahu@size{12bp}{31.2bp}\setlength{\tabcolsep}{0pt}
+   \begin{tabular}{@{\hspace{6bp}}p{90bp}p{121bp}p{92bp}p{141bp}@{}}
+     作者姓名 & \ahu@blind{XXX}{\@authorcn} & 申请学位级别 & \@branch\\
+     指导教师姓名 & \ahu@blind{XXX}{\ahu@teachers} & 职\hspace{2em}称 & \ahu@blind{XXX}{\ahu@ranks}\\
+     \ahu@innerlabel & \@major & 研究方向 & \@field\\
+     学习时间自 & \ahu@date{\@dateenrolly}{\@dateenrollm}{\@dateenrolld}
+       & 起至 & \ahu@date{\@dategraduatey}{\@dategraduatem}{\@dategraduated}止\\
+     论文提交日期 & \ahu@date{\@datesubmity}{\@datesubmitm}{\@datesubmitd}
+       & 论文答辩日期 & \ahu@date{\@datedefencey}{\@datedefencem}{\@datedefenced}
+   \end{tabular}\par}
+  \ahu@fill{4.8}
+  \ahu@break\endgroup}
+
+% 表单可能更新。预览稿只标明替换位置，避免把旧声明带入终稿。
+\renewcommand{\makestatementbuaa}{%
+  \ahu@blind{}{%
+    \pdfbookmark[0]{独创性声明和学位论文版权使用授权书}{declaration}
+    \begingroup\centering
+    \null\vfill
+    {\heiti\ahu@size{20bp}{32bp}独创性声明和学位论文版权使用授权书\par}
+    \vspace{24bp}
+    {\songti\ahu@size{12bp}{24bp}本页仅供排版预览。\par
+     请使用研究生院答辩材料中的硕士表单，\par
+     核实声明内容并完成签字后，以扫描页替换本页。\par}
+    \vfill\null
+    \ahu@break\endgroup}}

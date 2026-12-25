@@ -1,0 +1,40 @@
+\ProvidesPackage{ahu-fonts}[2026/12/25 Fonts for the AHU XeLaTeX layout]
+\RequirePackage{fontspec}
+% 仅读取本机文件，不复制字体。找不到 Word 字体时逐项尝试系统字体和 TeX Live。
+\newcommand{\ahu@fontdir}{/Applications/Microsoft Word.app/Contents/Resources/DFonts/}
+\newcommand{\ahu@fallback}[2]{%
+  \PackageWarningNoLine{ahu-fonts}{#1 unavailable. Using #2}}
+\newcommand{\songti}{\CJKfamily{\CJKrmdefault}}
+\newcommand{\heiti}{\CJKfamily{\CJKsfdefault}}
+\newcommand{\fangsong}{\CJKfamily{\CJKttdefault}}
+\newcommand{\kaishu}{\CJKfamily{zhkai}}
+\IfFileExists{\ahu@fontdir Simsun.ttc}{%
+  \setCJKmainfont[Path=\ahu@fontdir,FontIndex=0,AutoFakeBold=2.2]{Simsun.ttc}
+  \newfontfamily\ahu@pagefont[Path=\ahu@fontdir,FontIndex=0]{Simsun.ttc}
+  \typeout{AHU fonts: SimSun from Microsoft Word for Mac}%
+}{\IfFontExistsTF{SimSun}{\setCJKmainfont[AutoFakeBold=2.2]{SimSun}\newfontfamily\ahu@pagefont{SimSun}}{%
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+  \newfontfamily\ahu@pagefont{FandolSong-Regular.otf}\ahu@fallback{SimSun}{FandolSong}}}
+\IfFileExists{\ahu@fontdir SimHei.ttf}{%
+  \setCJKsansfont[Path=\ahu@fontdir,AutoFakeBold=1.6]{SimHei.ttf}
+}{\IfFontExistsTF{SimHei}{\setCJKsansfont[AutoFakeBold=1.6]{SimHei}}{%
+  \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+  \ahu@fallback{SimHei}{FandolHei}}}
+\IfFileExists{\ahu@fontdir Fangsong.ttf}{%
+  \setCJKmonofont[Path=\ahu@fontdir]{Fangsong.ttf}
+}{\IfFontExistsTF{FangSong}{\setCJKmonofont{FangSong}}{%
+  \setCJKmonofont{FandolFang-Regular.otf}
+  \ahu@fallback{FangSong}{FandolFang}}}
+\IfFileExists{\ahu@fontdir Kaiti.ttf}{%
+  \setCJKfamilyfont{zhkai}[Path=\ahu@fontdir]{Kaiti.ttf}
+}{\IfFontExistsTF{KaiTi}{\setCJKfamilyfont{zhkai}{KaiTi}}{%
+  \setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}}}
+\IfFileExists{\ahu@fontdir STXINGKA.ttf}{%
+  \newCJKfontfamily\ahu@script[Path=\ahu@fontdir]{STXINGKA.ttf}
+}{\IfFontExistsTF{STXingkai}{\newCJKfontfamily\ahu@script{STXingkai}}{%
+  \newcommand{\ahu@script}{\kaishu}
+  \ahu@fallback{STXingkai}{Kai for the cover}}}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \setmainfont{TeX Gyre Termes}
+  \ahu@fallback{Times New Roman}{TeX Gyre Termes}}
+\endinput

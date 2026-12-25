@@ -65,9 +65,14 @@
   You have not specified the PRINTTYPE option. The word printtype should be replaced by one of the following thesis type: oneside, twoside.
 }}
 
+%% 可选的安徽大学 XeLaTeX 版式。保留旧稿的默认设置。
+\newif\ifahu@layout
+\DeclareOption{ahu}{\ahu@layouttrue\PassOptionsToClass{fontset=none}{ctexbook}}
+
 %% 系统设置
 \DeclareOption{win}{\gdef\@ostype{win}}     % windows
 \DeclareOption{linux}{\gdef\@ostype{linux}} % linux
+\DeclareOption{mac}{\gdef\@ostype{mac}}
 \DeclareOption{max}{\gdef\@ostype{mac}}     % mac
 \DeclareOption{ostype}{\ClassWarning{buaa}{%
   You have not specified the OSTYPE option. The word ostype should be replaced by one of the following thesis type: win, linux, mac.
@@ -98,6 +103,7 @@
 \DeclareOption{Twoside}{\gdef\@printtype{twoside}}
 \DeclareOption{Win}{\gdef\@ostype{win}}
 \DeclareOption{Linux}{\gdef\@ostype{linux}}
+\DeclareOption{Mac}{\gdef\@ostype{mac}}
 \DeclareOption{Max}{\gdef\@ostype{mac}}
 
 %% 选项传递给ctexbook
@@ -108,6 +114,14 @@
 \ProcessOptions\relax
 
 %% 引用ctexbook: 小4,1.5倍行距
+\ifahu@layout
+  \def\ahu@single{oneside}
+  \ifx\@printtype\ahu@single
+    \PassOptionsToClass{oneside,openany}{ctexbook}
+  \else
+    \PassOptionsToClass{twoside,openany}{ctexbook}
+  \fi
+\fi
 \LoadClass[UTF8,zihao=-4,linespread=1.7]{ctexbook}%1.5+0.2行间距
 \setcounter{secnumdepth}{5}
 %% 段间距设0
@@ -135,14 +149,14 @@
 \RequirePackage{ifthen}       % ifthenelse/equal/isundefined等判断比较命令
 \RequirePackage{etoolbox}     % \AtBeginDocument等宏命令
 \RequirePackage{titletoc}     % 目录
-\RequirePackage{remreset}     % 计数器设置
+\@ifundefined{@removefromreset}{\RequirePackage{remreset}}{}
 \RequirePackage{geometry}     % 设置页边距
 \RequirePackage{fancyhdr}     % 设置页眉页脚
 \RequirePackage{setspace}     % 设置行间距
 \RequirePackage{float}        % 图片
 \RequirePackage{graphicx}     % 图片
 \RequirePackage{subfigure}    % 图片
-\RequirePackage{epstopdf}     % 图片
+\ifahu@layout\else\RequirePackage{epstopdf}\fi
 \RequirePackage{array}        % 列举
 \RequirePackage{enumitem}     % 列举
 \RequirePackage{booktabs}     % 表格上下粗线
@@ -159,11 +173,20 @@
 \RequirePackage{color}        % To provide color for soul
 \RequirePackage{soul}         % To highlight text
 \RequirePackage[sort&compress]{natbib}              % BibTex
-\DeclareGraphicsExtensions{.eps,.ps,.png,.jpg,.bmp} % 声明使用图像格式
+\ifahu@layout
+  \DeclareGraphicsExtensions{.pdf,.png,.jpg,.jpeg,.eps}
+\else
+  \DeclareGraphicsExtensions{.eps,.ps,.png,.jpg,.bmp}
+\fi
 \newcommand{\highlight}[1]{\colorbox{yellow}{#1}}   % 高亮注释
 \allowdisplaybreaks
-\usepackage[OT1]{fontenc} %加粗
-\usepackage[g]{esvect} %输出替代 \vec 的矢量符号, 基本命令 \vv, 有指标的矢量用 \vv*
+\ifahu@layout
+  \RequirePackage{iftex}
+  \RequireXeTeX
+\else
+  \usepackage[OT1]{fontenc} % 仅旧模板使用 OT1 编码
+  \usepackage[g]{esvect} %输出替代 \vec 的矢量符号, 基本命令 \vv, 有指标的矢量用 \vv*
+\fi
 \usepackage{cleveref}
 
 %用 \cref{} 进行文章内部引用时出现的名称
@@ -176,6 +199,8 @@
 \crefname{table}{}{}
 \crefname{appendix}{Appendix}{Appendices}
 
+% 新版式通过 fontspec 选择中西文字体，避免 times 覆盖 TU 编码。
+\ifahu@layout\else
 % 根据不同系统调整
 \ifthenelse{\equal{\@ostype}{win}}{ % win 配置
   \RequirePackage{times}        % Times New Roman字体
@@ -190,6 +215,7 @@
 }{}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\fi
 %% 数学环境
 % 数学符号：
 \newcommand\eu{\mathrm{e}}
@@ -596,6 +622,9 @@
   \counterwithin{figure}{chapter}
   \counterwithin{table}{chapter}
 }
+\ifahu@layout
+  \AfterEndPreamble{\ahu@frontmatter}
+\else
 \AfterEndPreamble{%
   \makecovercn
   \makecoveren
@@ -625,6 +654,7 @@
 }
 
 
+\fi
 %% 制作封面及声明
 \newcommand{\makecovercn}{% 中文封面
 {\pdfbookmark[0]{中文封面}{makecovercn}
@@ -816,7 +846,7 @@
   \end{spacing}
   \ifthenelse{\equal{\@beginright}{off}}{\clearpage}{\clearautopage}
 }}
-\newcommand{\makestatementbuaa}{% 北航声明
+\newcommand{\makestatementbuaa}{% 旧版声明，仅用于重现上游样例
 {
   \ifthenelse{\equal{\@blindmode}{off}}{
   \pdfbookmark[0]{独创性声明}{makestatementbuaa}
@@ -1025,6 +1055,10 @@
   \renewcommand{\theequation}{A\arabic{equation}}
   \setcounter{equation}{0}
 }
+
+\ifahu@layout
+  \RequirePackage{ahu-layout}
+\fi
 
 %% --END--
 \endinput
