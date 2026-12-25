@@ -2,7 +2,7 @@
 % 用 XeLaTeX 编译。保留上游 buaa.cls、元数据命令和 BibTeX 工作流。
 \documentclass[master,public,twoside,mac,ahu]{buaa}
 \beginright{off}
-\blindmode{off}
+\blindmode{off} % ./build.sh blind 会强制开启盲评，输出至独立文件
 \Listfigtab{on}
 
 % master 采用校方学术型硕士封面。专业硕士请改用 professional 并修改相应信息。
@@ -14,9 +14,9 @@
 % 如需指定断行，只改印刷标题，PDF 属性仍使用上面的完整题名。
 \AHUsetup{cover-title={面向长文档的中英文\\混合排版方法研究}}
 \Branch{工学硕士}
-\Department{计算机科学与技术学院}
+\Department{人工智能学院}
 \Major{计算机科学与技术}
-\Majorsec{计算机应用技术}
+\Majorsec{二级学科名称} % 以个人培养信息为准，不能由一级学科或研究方向推断
 \Field{文档处理}
 \Author{李四}{Li Si}
 \Tutor{张三}{Zhang San}{教授}
@@ -43,6 +43,8 @@
 % 签字后，以下设置写进 local.tex。每个文件仅放对应的一页。
 % \AHUsetup{cover-scan=private/cover.pdf,english-cover-scan=private/cover-en.pdf,
 %           declaration-scan=private/declaration.pdf}
+% 往届人工智能学院的匿名成果页只列本人和导师排序。
+% 在 local.tex 中按实际论文逐一填写 \AHUReviewRank{本人位次}{导师位次}。
 \InputIfFileExists{local.tex}{}{}
 \begin{document}
 % 存在 private/body.tex 时，整段示例正文及文后部分都会由它接管。
@@ -59,6 +61,10 @@
     % 如院系明确要求独立的科研项目页，可在此使用 \projects。
     \acknowledgments
     感谢参与样稿校对的同学。他们逐一核对了正文中的交叉引用，并指出了双语图题中容易混淆的编号。
+  \else
+    % 仅原始示例展示虚构排序。使用本地数据时不插入任何示例记录。
+    \IfFileExists{local.tex}{}{\AHUReviewRank{1}{2}\AHUReviewRank{2}{1}}
   \fi
 }
+\AHUPrintReviewRanks
 \end{document}

@@ -2,11 +2,12 @@
 \newcommand{\ahu@idblock}{%
   {\raggedright\heiti\bfseries\ahu@size{10.5bp}{26bp}%
    \vspace*{-22.5bp}\noindent 中图分类号：\@clc\hfill\TranSecretLevel{\@permission}\par
-   \noindent 论文编号：\ahu@blind{XXX}{\@studentid}\par}}
+   \noindent 论文编号：\ahu@blind{\rule{6em}{.4pt}}{\@studentid}\par}}
 \newcommand{\ahu@teachers}{\@tutorcn\@ifundefined{@cotutorcn}{}{、\@cotutorcn}}
 \newcommand{\ahu@ranks}{\@tutordegree\@ifundefined{@cotutordegree}{}{、\@cotutordegree}}
 \newcommand{\ahu@teachersen}{\@tutoren\@ifundefined{@cotutoren}{}{, \@cotutoren}}
-\newcommand{\ahu@date}[3]{#1~年~#2~月~#3~日}
+\newcommand{\ahu@date}[3]{%
+  \ahu@blind{\hspace{2em}年\hspace{1em}月\hspace{1em}日}{#1~年~#2~月~#3~日}}
 \newcommand{\ahu@fill}[1]{\vskip 0pt plus #1fil\relax}
 
 \renewcommand{\makecovercn}{%
@@ -23,10 +24,10 @@
   \ahu@fill{8.83}
   {\heiti\ahu@size{14bp}{36.2bp}\ziju{0.27}%
    \begin{tabular}{@{}l@{\hspace{31bp}}l@{}}
-     作者姓名        & \ahu@blind{XXX}{\@authorcn}\\
+     作者姓名        & \ahu@blind{匿名}{\@authorcn}\\
      \ahu@majorlabel & \@major\\
      \ahu@fieldlabel & \@majorsec\\
-     指导教师        & \ahu@blind{XXX}{\ahu@teachers}
+     指导教师        & \ahu@blind{匿名}{\ahu@teachers}
    \end{tabular}\par}
   \ahu@fill{2.9}
   \ahu@break\endgroup}
@@ -43,9 +44,9 @@
   \ahu@fill{14.5}
   {\bfseries\ahu@size{15bp}{31.2bp}
     \begin{tabular}{@{}r@{\quad}l@{}}
-      Candidate: & \ahu@blind{XXX}{\@authoren}\\[31.2bp]
-      \@ifundefined{@cotutorcn}{Supervisor}{Supervisors}: &
-        \ahu@blind{XXX}{\ahu@teachersen}
+      Candidate: & \ahu@blind{Anonymous}{\@authoren}\\[31.2bp]
+      \ahu@blind{Supervisor}{\@ifundefined{@cotutorcn}{Supervisor}{Supervisors}}: &
+        \ahu@blind{Anonymous}{\ahu@teachersen}
     \end{tabular}\par}
   \ahu@fill{14}
   \ahu@break\endgroup}
@@ -61,8 +62,8 @@
   \ahu@fill{16.0}
   {\songti\ahu@size{12bp}{31.2bp}\setlength{\tabcolsep}{0pt}
    \begin{tabular}{@{\hspace{6bp}}p{90bp}p{121bp}p{92bp}p{141bp}@{}}
-     作者姓名 & \ahu@blind{XXX}{\@authorcn} & 申请学位级别 & \@branch\\
-     指导教师姓名 & \ahu@blind{XXX}{\ahu@teachers} & 职\hspace{2em}称 & \ahu@blind{XXX}{\ahu@ranks}\\
+     作者姓名 & \ahu@blind{匿名}{\@authorcn} & 申请学位级别 & \@branch\\
+     指导教师姓名 & \ahu@blind{匿名}{\ahu@teachers} & 职\hspace{2em}称 & \ahu@blind{---}{\ahu@ranks}\\
      \ahu@innerlabel & \@major & 研究方向 & \@field\\
      学习时间自 & \ahu@date{\@dateenrolly}{\@dateenrollm}{\@dateenrolld}
        & 起至 & \ahu@date{\@dategraduatey}{\@dategraduatem}{\@dategraduated}止\\

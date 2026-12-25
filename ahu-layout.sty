@@ -13,20 +13,33 @@
 \define@key{ahu}{inner-major-label}{\def\ahu@innerlabel{#1}}
 \define@key{ahu}{cover-title}{\def\ahu@covertitle{#1}}
 \define@key{ahu}{inner-title}{\def\ahu@innertitle{#1}}
-\define@key{ahu}{body-leading}{\def\ahu@leading{#1}}
+\define@key{ahu}{body-leading}{\edef\ahu@leading{\the\dimexpr#1\relax}}
 % 修改题名时一并重置上一次的手动断行，避免本地论文保留示例封面。
 \let\ahu@title\Title
 \renewcommand{\Title}[2]{%
   \ahu@title{#1}{#2}\def\ahu@covertitle{\@titlecn}\def\ahu@innertitle{\@titlecn}}
+% 样稿的正文网格为 326 twip，前置部分为 312 twip。普通行占 1.5 格。
+\newdimen\ahu@grid
+\ahu@grid=16.3bp
+\newdimen\ahu@halfgap
+\ahu@halfgap=.5\ahu@grid
 \newcommand{\AHUsetup}[1]{\setkeys{ahu}{#1}}
 \AHUsetup{degree-title={\ziju{0.5}硕士学位论文},major-label=一级学科,field-label=二级学科,
           inner-major-label=学科专业,cover-title=\@titlecn,inner-title=\@titlecn,
-          body-leading=24.45bp}
+          body-leading=1.5\ahu@grid}
 \ifdefstring{\@thesis}{professional}{%
   \AHUsetup{degree-title=专业硕士学位论文,major-label=专业学位类别,field-label=专业学位领域,inner-major-label=专业名称}}{}
 \ifdefstring{\@thesis}{doctor}{\AHUsetup{degree-title=博士学位论文}}{}
 \ifdefstring{\@thesis}{doctor}{\def\ahu@level{博士}}{\def\ahu@level{硕士}}
-\newcommand{\ahu@blind}[2]{\ifdefstring{\@blindmode}{on}{#1}{#2}}
+\newif\ifAHUidentified
+\newcommand{\ahu@blind}[2]{\ifAHUidentified #2\else #1\fi}
+\blindmode{off}
+\newcommand{\ahu@selectmode}{%
+  \ifdefined\AHUReviewBuild\blindmode{on}\fi
+  \ifdefstring{\@blindmode}{off}{\AHUidentifiedtrue}{%
+    \AHUidentifiedfalse
+    \ifdefstring{\@blindmode}{on}{}{%
+      \PackageError{ahu-layout}{Invalid blindmode value}{Choose on or off.}}}}
 \newcommand{\ahu@break}{\ifdefstring{\@beginright}{on}{\clearautopage}{\clearpage}}
 \newcommand{\ahu@size}[2]{\linespread{1}\fontsize{#1}{#2}\selectfont}
 \newcommand{\ahu@stretch}[1]{%
@@ -35,25 +48,57 @@
 \geometry{a4paper,margin=25mm,layouthoffset=0pt,
           headheight=25bp,headsep=14.9bp,footskip=18.6bp}
 \raggedbottom
+% 章、节、条标题自身按单倍排，段前段后各半格。
+\newcommand{\ahu@headingfont}[1]{\linespread{1}\zihao{#1}}
+% CTeX 以相邻基线计算节、条的距离，Word 在整格内居中。
+% 四号占两格，小四号占一格。扣除换行自带的基线距，保留半格段距。
+% #1 为标题行框的半高，#2 为标题的单倍基线距，#3 为字面中心偏移。
+\newcommand{\ahu@pretitle}[3]{%
+  \dimexpr\ahu@halfgap+\ahu@leading/2+#1-#2+#3\relax}
+\newcommand{\ahu@posttitle}[2]{%
+  \dimexpr\ahu@halfgap-\ahu@leading/2+#1-#2\relax}
 \ctexset{
   autoindent=2,
   contentsname=目录,
-  chapter={format=\centering\bfseries\songti\ahu@size{16bp}{24.45bp}\thispagestyle{fancy},
-           aftername=\quad,beforeskip={\ifnum\value{page}=1 17bp\else 8.9bp\fi},afterskip=27bp,fixskip=true,break=\clearpage},
-  section={format=\raggedright\bfseries\songti\ahu@size{14bp}{20bp},
-           aftername=\quad,beforeskip=13bp,afterskip=11.5bp},
-  subsection={format=\raggedright\bfseries\songti\ahu@size{12bp}{16.3bp},
-              aftername=\quad,beforeskip=8.15bp,afterskip=8.15bp}
+  % fixskip 按字框边缘计距，8.7 和 18.8 bp 是章标题行框上下留量。
+  chapter={format=\centering\bfseries\songti\ahu@headingfont{3}\thispagestyle{fancy},
+           aftername=\quad,fixskip=true,break=\clearpage,
+           beforeskip={\dimexpr\ahu@halfgap+8.7bp\relax},
+           afterskip={\dimexpr\ahu@halfgap+18.8bp\relax}},
+  section={format=\raggedright\bfseries\songti\ahu@headingfont{4},aftername=\quad,
+           fixskip=false,
+           beforeskip={\ahu@pretitle{\ahu@grid}{16.8bp}{.55bp}},
+           afterskip={\ahu@posttitle{\ahu@grid}{.55bp}}},
+  subsection={format=\raggedright\bfseries\songti\ahu@headingfont{-4},aftername=\quad,
+              fixskip=false,
+              beforeskip={\ahu@pretitle{\ahu@halfgap}{14.4bp}{0bp}},
+              afterskip={\ahu@posttitle{\ahu@halfgap}{0bp}}}
 }
+% 节、条相连时 CTeX 会跳过条标题的段前距。两者共用半格留白，补回行框差值。
+\AddToHook{cmd/subsection/before}{%
+  \if@nobreak
+    \nobreak\vskip\dimexpr\ahu@pretitle{\ahu@halfgap}{14.4bp}{0bp}-\ahu@halfgap\relax
+  \fi}
+% 减少两端对齐时汉字间的额外拉伸，优先利用标点和中西文间距调节行宽。
+\newcommand{\ahu@prose}{%
+  \xeCJKsetup{CJKglue={\hskip 0pt plus .02em},
+              CJKecglue={\hskip .25em plus .1em minus .125em}}%
+  \frenchspacing
+  \emergencystretch=5em\relax % 常规断行失败时给长上标、英文缩写留出换行空间
+  \setlength{\parskip}{0pt}%
+  \setlength{\parindent}{2\ccwd}}
 \setcounter{tocdepth}{2}
 \renewcommand{\sethyper}{%
-  \hypersetup{hidelinks,pdftitle={\@titlecn},pdfkeywords={\@keywordcn},
-              pdfsubject={学位论文},pdfcreator={XeLaTeX}}%
-  \ahu@blind{\hypersetup{pdfauthor={}}}{\hypersetup{pdfauthor={\@authorcn}}}}
+  \ahu@selectmode
+  \hypersetup{hidelinks,pdfcreator={XeLaTeX},pdfsubject={学位论文}}%
+  \ifAHUidentified
+    \hypersetup{pdftitle={\@titlecn},pdfkeywords={\@keywordcn},pdfauthor={\@authorcn}}%
+  \else
+    \hypersetup{pdftitle={学位论文},pdfkeywords={},pdfauthor={}}%
+  \fi}
 \newcommand{\ahu@footer}[2]{%
   \fancyfoot[C]{\normalfont#2\ahu@size{10.5bp}{12bp}\raisebox{#1}[0pt][0pt]{\thepage}}}
 \newcommand{\ahu@header}[1]{{\normalfont\songti\ahu@size{9bp}{11bp}#1}}
-\newif\ifAHUidentified
 % 已签字的扫描件留在本地。盲评永远不读取这些页面。
 \newcommand{\ahu@frontpage}[4]{%
   \ahu@blind{#4}{%
@@ -62,7 +107,6 @@
         {\csuse{ahu@#1scan}}\ahu@break
     }{#4}}}
 \newcommand{\ahu@frontmatter}{%
-  \ahu@blind{\AHUidentifiedfalse}{\AHUidentifiedtrue}
   \hypersetup{pageanchor=false}
   \pagestyle{empty}
   \ahu@frontpage{cover}{中文封面}{makecovercn}{\makecovercn}%
@@ -72,30 +116,32 @@
   \pagenumbering{Roman}
   \hypersetup{pageanchor=true}
   \pagestyle{fancy}\fancyhf{}\ahu@footer{7.1bp}{}
+  \setlength{\topskip}{16bp}% 前置部分的续页首行
   \ahu@stretch{23.4bp}
+  \ahu@prose
   \abstructkeyword\makecontextlist\denotation
   \pagenumbering{arabic}
   \ahu@footer{0pt}{\ahu@pagefont}
   \setlength{\topskip}{16.6bp}
   \ahu@stretch{\ahu@leading}
-  \setlength{\parindent}{2\ccwd}
+  \ahu@prose
   \renewcommand{\headrulewidth}{0.5bp}
   \renewcommand{\chaptermark}[1]{\markboth{第\chinese{chapter}章\quad ##1}{}}
   \if@twoside
     \fancyhead[CE]{\ahu@header{\leftmark}}
   \fi
-  \fancyhead[CO]{\ahu@header{\ahu@blind{XX大学}{安徽大学}\ahu@level 学位论文}}%
+  \fancyhead[CO]{\ahu@header{\ahu@blind{}{安徽大学}\ahu@level 学位论文}}%
 }
 \renewcommand{\abstructkeyword}{%
   \pdfbookmark[0]{摘要}{abstract-zh}
-  \vspace*{-2bp}
+  \vspace*{-6.1bp}
   {\centering\bfseries\heiti\ahu@size{16bp}{23.4bp}摘\quad 要\par}
   \vspace{29bp}
   \@abstrctcn\par
   {\bfseries\heiti 关键词：}\@keywordcn\par
   \ahu@break
   \pdfbookmark[0]{Abstract}{abstract-en}
-  \vspace*{-14bp}
+  \vspace*{-18.1bp}
   {\centering\bfseries\ahu@size{16bp}{23.4bp}Abstract\par}
   \vspace{29bp}
   \@abstrcten\par
@@ -131,15 +177,16 @@
 \titlecontents{englishtable}[0pt]{\zihao{-4}}{Table~\thecontentslabel\quad}{}{\ahu@dots}
 \newcommand{\ahu@list}[3]{%
   \pdfbookmark[0]{#1}{ahu-#2}
-  \vspace*{-14bp}
+  \vspace*{-18.1bp}
   {\centering\bfseries\ahu@size{16bp}{23.4bp}#3\par}
   \vspace{10.3bp}
   {\let\addvspace\@gobble\@starttoc{#2}}\clearpage}
 \renewcommand{\makecontextlist}{%
   \pdfbookmark[0]{目录}{ahu-toc}
-  \vspace*{-14bp}
+  \vspace*{-17.65bp}
   {\centering\heiti\bfseries\ahu@size{18bp}{23.4bp}目录\par}
-  \vspace{2.6bp}\@starttoc{toc}\clearpage
+  % 章条目带有 7.8 bp 的段前距，目录标题下的净增量保留 2.1 bp。
+  \vspace{-5.7bp}\@starttoc{toc}\clearpage
   \ifdefstring{\@listfigtab}{on}{%
     \ahu@list{图目录}{lof}{图\enspace 目\enspace 录}
     \ahu@list{List of Figures}{loe}{List of Figures}
@@ -158,4 +205,5 @@
 \crefname{figure}{图}{图}
 \crefname{table}{表}{表}
 \input{ahu-cover.def}
+\input{ahu-review.def}
 \endinput

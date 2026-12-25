@@ -1,0 +1,35 @@
+% 匿名成果只接收位次，不从论文题名、DOI、作者列表等字符串推测或删改。
+\ExplSyntaxOn
+\seq_new:N \g__ahu_review_ranks_seq
+\msg_new:nnn {ahu-layout}{bad-rank}
+  {Use~positive~integers~for~author~ranks.~Separate~supervisors~by~a~comma.}
+\NewDocumentCommand \AHUReviewRank {m m}
+  {
+    \regex_match:nnTF { \A [1-9][0-9]* \Z } {#1}
+      {
+        \tl_if_blank:nTF {#2}
+          { \seq_gput_right:Nn \g__ahu_review_ranks_seq {本人第~#1~位，导师未署名。} }
+          {
+            \regex_match:nnTF { \A [1-9][0-9]* ( \s* , \s* [1-9][0-9]* )* \Z } {#2}
+              {
+                \seq_gput_right:Nn \g__ahu_review_ranks_seq
+                  {本人第~#1~位，导师第~\clist_use:nn {#2}{、}~位。}
+              }
+              { \msg_error:nn {ahu-layout}{bad-rank} }
+          }
+      }
+      { \msg_error:nn {ahu-layout}{bad-rank} }
+  }
+\NewDocumentCommand \AHUPrintReviewRanks {}
+  {
+    \ifAHUidentified\else
+      \seq_if_empty:NF \g__ahu_review_ranks_seq
+        {
+          \achievement
+          \begin{enumerate}[label={[\arabic*]},leftmargin=2em]
+            \seq_map_inline:Nn \g__ahu_review_ranks_seq { \item ##1 }
+          \end{enumerate}
+        }
+    \fi
+  }
+\ExplSyntaxOff
